@@ -65,8 +65,8 @@ zig build -Ddays=1 -Dtime=false solve
 # Disable colored output
 zig build -Ddays=1 -Dcolor=false solve
 
-# Specify a different year (default: 2025, you can change it in `build.zig`)
-zig build -Dyear=2024 -Ddays=1 solve
+# Specify a different year (default: 2026, you can change `current_year` in `build.zig`)
+zig build -Dyear=2025 -Ddays=1 solve
 
 # Choose input set: example, real, or both (default)
 zig build -Ddays=1 -Dinput=example solve
@@ -74,6 +74,31 @@ zig build -Ddays=1 -Dinput=example solve
 # Build with release-fast optimization
 zig build -Ddays=1 -Doptimize=ReleaseFast solve
 ```
+
+### Verify Solutions
+
+Verify real-input solutions against your official submitted Advent of Code answers (auto-fetched and cached locally in `input/<year>/dayXX_answers.txt`):
+
+```sh
+# Verify all discovered years and days
+zig build verify -Doptimize=ReleaseFast
+
+# Verify all days of a specific year
+zig build -Dyear=2025 verify
+
+# Verify specific day(s) or part of the default year
+zig build -Ddays=1..8 verify
+zig build -Dyear=2026 -Ddays=8 -Dpart=2 verify
+
+# Re-fetch cached answer files (e.g. after solving Part 2)
+zig build -Dyear=2026 -Ddays=8 -Drefresh=true fetch-answers
+# or standalone for all discovered days:
+zig build fetch-answers
+```
+
+- Exits non-zero if any checked part mismatches; parts without a cached answer yet are reported as `SKIP`.
+- Final days (Day 12 for 2025+, Day 25 for 2024 and earlier) automatically skip Part 2.
+- Once answers are cached on disk, `zig build verify` runs completely offline (no `AOC_TOKEN` required).
 
 ### Run Tests
 
@@ -98,7 +123,7 @@ zig build -Ddays=1 fetch-inputs
 zig build -Ddays=1..5 fetch-inputs
 ```
 
-It should be noted that **`dayXX_example.txt`** should be manually added to the `input/2025` directory, as the example input cannot automatically be fetched.
+It should be noted that **`dayXX_example.txt`** should be manually added to the `input/<year>` directory, as the example input cannot automatically be fetched.
 
 ## Project Structure
 
@@ -106,18 +131,20 @@ It should be noted that **`dayXX_example.txt`** should be manually added to the 
 zadvent/
 ├── build.zig              # Build configuration
 ├── src/
-│   ├── 2025/
+│   ├── 2026/
 │   │   ├── day01.zig      # Day 1 solution
 │   │   ├── day02.zig      # Day 2 solution
 │   │   └── ...
 │   ├── lib/                    # Your custom library
 │   ├── lib.zig                 # Library main module (add imports to your lib/ here)
 │   ├── fetch_input.zig         # Input fetching logic
-│   └── fetch_inputs_main.zig   # Input fetching CLI
+│   ├── fetch_inputs_main.zig   # Input fetching CLI
+│   └── fetch_answers.zig       # Official answer fetching & caching CLI
 ├── input/
-│   └── .gitkeep
-│   └── 2025/
-│       ├── day01.txt           # Real input (auto-fetched)
+│   ├── .gitkeep
+│   └── 2026/
+│       ├── day01.txt           # Real input (auto-fetched, gitignored)
+│       ├── day01_answers.txt   # Official AoC answers (auto-fetched, gitignored)
 │       ├── day01_example.txt   # Example input (manually added)
 │       └── ...
 └── README.md
@@ -133,13 +160,17 @@ const std = @import("std");
 
 var buf: [2048]u8 = undefined;
 
-pub fn part1(input: []const u8) ![]const u8 {
+pub fn part1(io: std.Io, gpa: std.mem.Allocator, input: []const u8) ![]const u8 {
+    _ = io;
+    _ = gpa;
     _ = input;
     // Your solution here
     return std.fmt.bufPrint(&buf, "not implemented: {d}", .{0}) catch "error";
 }
 
-pub fn part2(input: []const u8) ![]const u8 {
+pub fn part2(io: std.Io, gpa: std.mem.Allocator, input: []const u8) ![]const u8 {
+    _ = io;
+    _ = gpa;
     _ = input;
     // Your solution here
     return std.fmt.bufPrint(&buf, "not implemented: {d}", .{0}) catch "error";
